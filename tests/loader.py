@@ -121,3 +121,25 @@ class FilesystemLoader_:
         assert directly[0].__file__ == indirectly[0].__file__
         assert directly[0].__spec__ == indirectly[0].__spec__
         assert directly[1] == indirectly[1]
+
+    def searches_towards_root_from_relative_start(self, monkeypatch):
+        directly = self.loader.load("foo")
+        monkeypatch.chdir(support)
+        rel = os.path.join("ignoreme", "ignoremetoo")
+        indirectly = FSLoader(start=rel).load("foo")
+        assert directly[0].__file__ == indirectly[0].__file__
+        assert directly[1] == indirectly[1]
+
+    def checks_filesystem_root_before_raising_not_found(self, monkeypatch):
+        visited = []
+        real_listdir = os.listdir
+
+        def tracking_listdir(path):
+            visited.append(path)
+            return real_listdir(path)
+
+        monkeypatch.setattr(os, "listdir", tracking_listdir)
+        with raises(CollectionNotFound):
+            FSLoader(start=support).load("nope")
+        assert "" not in visited
+        assert str(Path(os.path.abspath(support)).anchor) in visited
