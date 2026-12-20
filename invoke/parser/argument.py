@@ -63,9 +63,11 @@ class Argument:
             self.names = (name,)
         self.kind = kind
         initial_value: Optional[Any] = None
-        # Special case: list-type args start out as empty list, not None.
-        if kind is list:
-            initial_value = []
+        # Special case: list-type args default to an empty list when no
+        # explicit default is provided, while keeping _value unset until a
+        # value is actually given.
+        if kind is list and default is None:
+            default = []
         # Another: incrementable args start out as their default value.
         if incrementable:
             initial_value = default
@@ -154,7 +156,7 @@ class Argument:
             func = self.kind
         # If self.kind is a list, append instead of using cast func.
         if self.kind is list:
-            func = lambda x: self.value + [x]
+            func = lambda x: (self._value or []) + [x]
         # If incrementable, just increment.
         if self.incrementable:
             # TODO: explode nicely if self.value was not an int to start
