@@ -127,9 +127,9 @@ class FailingResponder(Responder):
         self.failure_index = 0
         self.tried = False
 
-    def submit(self, stream: str) -> Generator[str, None, None]:
+    def submit(self, stream: str) -> Iterable[str]:
         # Behave like regular Responder initially
-        response = super().submit(stream)
+        response = list(super().submit(stream))
         # Also check stream for our failure sentinel
         failed = self.pattern_matches(stream, self.sentinel, "failure_index")
         # Error out if we seem to have failed after a previous response.
