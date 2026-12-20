@@ -879,3 +879,33 @@ class Collection_:
                 ],
             )
             assert expected == root.serialized()
+
+
+    class contains:
+        def false_for_subcollection_without_default_task(self):
+            @task
+            def build(c):
+                pass
+
+            sub = Collection("sub", build)
+            root = Collection(sub)
+            assert "sub.build" in root
+            assert "sub" not in root
+
+        def false_for_empty_name_without_default_task(self):
+            @task
+            def build(c):
+                pass
+
+            root = Collection(build)
+            assert "" not in root
+            assert None not in root
+
+        def true_for_subcollection_with_default_task(self):
+            @task(default=True)
+            def build(c):
+                pass
+
+            sub = Collection("sub", build)
+            root = Collection(sub)
+            assert "sub" in root
