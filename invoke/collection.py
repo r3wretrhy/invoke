@@ -417,7 +417,7 @@ class Collection:
         try:
             self[name]
             return True
-        except KeyError:
+        except (KeyError, ValueError):
             return False
 
     def to_contexts(
