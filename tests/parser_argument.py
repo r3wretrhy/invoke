@@ -101,6 +101,16 @@ class Argument_:
         def list_implies_initial_value_of_empty_list(self):
             assert Argument("mylist", kind=list).value == []
 
+        def list_preserves_explicit_default_until_set(self):
+            default = ["a", "b"]
+            arg = Argument("mylist", kind=list, default=default)
+            assert arg.value == ["a", "b"]
+            assert not arg.got_value
+            arg.value = "c"
+            assert arg.value == ["c"]
+            assert arg.got_value
+            assert default == ["a", "b"]
+
     class names:
         def returns_tuple_of_all_names(self):
             assert Argument(names=("--foo", "-b")).names == ("--foo", "-b")
