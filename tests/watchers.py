@@ -105,3 +105,22 @@ class FailingResponder_:
             assert "lolnope" in message, err
         else:
             assert False, "Did not raise ResponseNotAccepted!"
+
+    def does_not_raise_if_sentinel_seen_before_any_response(self):
+        r = FailingResponder(
+            pattern="password:", response="secret\n", sentinel="Sorry, try again."
+        )
+        assert list(r.submit("connecting...\n")) == []
+        assert not r.tried
+        assert list(r.submit("connecting...\nSorry, try again.\n")) == []
+        assert not r.tried
+        assert list(r.submit("connecting...\nSorry, try again.\npassword:")) == [
+            "secret\n"
+        ]
+        assert r.tried
+        try:
+            r.submit("connecting...\nSorry, try again.\npassword:Sorry, try again.")
+        except ResponseNotAccepted:
+            pass
+        else:
+            assert False, "Did not raise ResponseNotAccepted after response failed!"
