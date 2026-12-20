@@ -66,9 +66,6 @@ class Argument:
         # Special case: list-type args start out as empty list, not None.
         if kind is list:
             initial_value = []
-        # Another: incrementable args start out as their default value.
-        if incrementable:
-            initial_value = default
         self.raw_value = self._value = initial_value
         self.default = default
         self.help = help

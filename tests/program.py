@@ -345,6 +345,22 @@ class Program_:
             # Call .args, expect that the initial value was not overwritten
             assert p.args.filename.value == ["some-file"]
 
+        def copying_from_task_context_does_not_overwrite_incrementable_values(
+            self,
+        ):
+            def make_arg():
+                return Argument(
+                    "verbose", kind=int, default=0, incrementable=True
+                )
+
+            p = Program()
+            arg = make_arg()
+            arg.value = True
+            arg.value = True
+            p.core = ParseResult([ParserContext(args=[arg])])
+            p.core_via_tasks = ParserContext(args=[make_arg()])
+            assert p.args.verbose.value == 2
+
     class run:
         # NOTE: some of these are integration-style tests, but they are still
         # fast tests (so not needing to go into the integration suite) and

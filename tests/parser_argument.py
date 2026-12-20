@@ -192,6 +192,15 @@ class Argument_:
             arg.value = "append-me"
             assert arg.got_value
 
+        def incrementable_arg_is_false_until_incremented(self):
+            arg = Argument("verbose", kind=int, default=0, incrementable=True)
+            assert not arg.got_value
+            assert arg.raw_value is None
+            assert arg.value == 0
+            arg.value = True
+            assert arg.got_value
+            assert arg.value == 1
+
     class set_value:
         def casts_by_default(self):
             a = Argument("a", kind=int)
