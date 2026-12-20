@@ -124,17 +124,18 @@ class FilesystemLoader(Loader):
         debug("FilesystemLoader find starting at {!r}".format(self.start))
         spec = None
         module = "{}.py".format(name)
-        paths = self.start.split(os.sep)
+        start = Path(os.path.abspath(self.start))
         try:
             # walk the path upwards to check for dynamic import
-            for x in reversed(range(len(paths) + 1)):
-                path = os.sep.join(paths[0:x])
-                if module in os.listdir(path):
+            for directory in (start, *start.parents):
+                path = str(directory)
+                entries = os.listdir(path)
+                if module in entries:
                     spec = spec_from_file_location(
                         name, os.path.join(path, module)
                     )
                     break
-                elif name in os.listdir(path) and os.path.exists(
+                elif name in entries and os.path.exists(
                     os.path.join(path, name, "__init__.py")
                 ):
                     basepath = os.path.join(path, name)
@@ -148,7 +149,7 @@ class FilesystemLoader(Loader):
                 debug("Found module: {!r}".format(spec))
                 return spec
         except (FileNotFoundError, ModuleNotFoundError):
-            msg = "ImportError loading {!r}, raising CollectionNotFound"
-            debug(msg.format(name))
-            raise CollectionNotFound(name=name, start=self.start)
-        return None
+            pass
+        msg = "ImportError loading {!r}, raising CollectionNotFound"
+        debug(msg.format(name))
+        raise CollectionNotFound(name=name, start=self.start)
